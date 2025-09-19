@@ -1,0 +1,1990 @@
+<html lang="he" dir="rtl"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>דוח ניהול סיכונים - למידה מותאמת אישית</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+line-height: 1.6;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: #2c3e50;
+}
+
+.container {
+max-width: 1200px;
+margin: 0 auto;
+background: rgba(255, 255, 255, 0.98);
+border-radius: 20px;
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+overflow: hidden;
+}
+
+.header {
+background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+color: white;
+padding: 50px 40px;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+
+.header::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+opacity: 0.3;
+}
+
+.header h1 {
+font-size: 3em;
+margin-bottom: 15px;
+position: relative;
+z-index: 1;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header .subtitle {
+font-size: 1.4em;
+opacity: 0.9;
+position: relative;
+z-index: 1;
+margin-bottom: 10px;
+}
+
+.date-badge {
+display: inline-block;
+background: rgba(255,255,255,0.2);
+padding: 8px 16px;
+border-radius: 20px;
+font-size: 0.9em;
+margin-top: 15px;
+backdrop-filter: blur(10px);
+position: relative;
+z-index: 1;
+}
+
+.edit-toggle {
+position: fixed;
+top: 20px;
+left: 20px;
+background: #3498db;
+color: white;
+border: none;
+padding: 15px 25px;
+border-radius: 25px;
+cursor: pointer;
+font-size: 1em;
+font-weight: bold;
+box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+z-index: 1000;
+transition: all 0.3s ease;
+}
+
+.edit-toggle:hover {
+background: #2980b9;
+transform: translateY(-2px);
+}
+
+.edit-toggle.active {
+background: #27ae60;
+}
+
+.pdf-export {
+position: fixed;
+top: 80px;
+left: 20px;
+background: #e74c3c;
+color: white;
+border: none;
+padding: 15px 25px;
+border-radius: 25px;
+cursor: pointer;
+font-size: 1em;
+font-weight: bold;
+box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+z-index: 1000;
+transition: all 0.3s ease;
+}
+
+.html-export {
+position: fixed;
+top: 140px;
+left: 20px;
+background: #9b59b6;
+color: white;
+border: none;
+padding: 15px 25px;
+border-radius: 25px;
+cursor: pointer;
+font-size: 1em;
+font-weight: bold;
+box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
+z-index: 1000;
+transition: all 0.3s ease;
+}
+
+.html-export:hover {
+background: #8e44ad;
+transform: translateY(-2px);
+}
+
+.pdf-export:hover {
+background: #c0392b;
+transform: translateY(-2px);
+}
+
+.pdf-export.exporting {
+background: #f39c12;
+cursor: not-allowed;
+}
+
+.editable {
+padding: 3px;
+border-radius: 3px;
+transition: all 0.3s ease;
+}
+
+.editable[contenteditable="true"] {
+background: rgba(52, 152, 219, 0.1);
+border: 2px dashed #3498db;
+outline: none;
+cursor: text;
+padding: 5px;
+}
+
+.editable[contenteditable="true"]:hover {
+background: rgba(52, 152, 219, 0.2);
+}
+
+.editable[contenteditable="true"]:focus {
+background: rgba(52, 152, 219, 0.15);
+box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+}
+
+.success-message {
+position: fixed;
+top: 100px;
+right: 20px;
+background: #27ae60;
+color: white;
+padding: 15px 25px;
+border-radius: 10px;
+font-weight: bold;
+opacity: 0;
+transform: translateX(400px);
+transition: all 0.3s ease;
+z-index: 1001;
+}
+
+.success-message.show {
+opacity: 1;
+transform: translateX(0);
+}
+
+.nav-menu {
+position: sticky;
+top: 0;
+background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+z-index: 1000;
+box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.nav-links {
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 0;
+list-style: none;
+margin: 0;
+}
+
+.nav-links li {
+flex: 1;
+}
+
+.nav-links a {
+display: block;
+padding: 18px 20px;
+color: #bdc3c7;
+text-decoration: none;
+text-align: center;
+font-weight: 600;
+font-size: 0.95em;
+transition: all 0.3s ease;
+border-left: 1px solid #2c3e50;
+position: relative;
+}
+
+.nav-links li:first-child a {
+border-left: none;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+background: #2c3e50;
+color: white;
+transform: translateY(-2px);
+}
+
+.nav-links a::after {
+content: '';
+position: absolute;
+bottom: 0;
+left: 50%;
+width: 0;
+height: 3px;
+background: #3498db;
+transition: all 0.3s ease;
+transform: translateX(-50%);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+width: 80%;
+}
+
+.section {
+scroll-margin-top: 80px;
+}
+
+.section-header {
+background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+color: white;
+padding: 25px 40px;
+font-size: 2.2em;
+font-weight: bold;
+text-align: center;
+margin: 0;
+position: relative;
+}
+
+.section-header::after {
+content: '';
+position: absolute;
+bottom: -15px;
+left: 50%;
+transform: translateX(-50%);
+width: 80px;
+height: 5px;
+background: rgba(255, 255, 255, 0.8);
+border-radius: 3px;
+}
+
+.project-overview {
+padding: 40px;
+background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.overview-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+gap: 25px;
+margin-top: 30px;
+}
+
+.overview-card {
+background: white;
+padding: 25px;
+border-radius: 15px;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+border-top: 4px solid #3498db;
+transition: all 0.3s ease;
+}
+
+.overview-card:hover {
+transform: translateY(-3px);
+box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+.overview-card h4 {
+color: #2c3e50;
+margin-bottom: 12px;
+font-size: 1.2em;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.overview-card .icon {
+font-size: 1.5em;
+}
+
+.goals-section {
+background: white;
+margin: 30px 40px;
+padding: 30px;
+border-radius: 15px;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.goals-section h3 {
+color: #2c3e50;
+margin-bottom: 20px;
+font-size: 1.5em;
+text-align: center;
+}
+
+.goal-item, .deliverable-item {
+background: #f8f9fa;
+margin: 15px 0;
+padding: 20px;
+border-radius: 10px;
+border-right: 4px solid #27ae60;
+transition: all 0.3s ease;
+}
+
+.goal-item:hover, .deliverable-item:hover {
+background: #e9ecef;
+transform: translateX(-5px);
+}
+
+.risks-container {
+padding: 40px;
+background: white;
+}
+
+.risk-summary {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin-bottom: 40px;
+}
+
+.summary-card {
+background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+padding: 25px;
+border-radius: 15px;
+text-align: center;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+transition: transform 0.3s ease;
+}
+
+.summary-card:hover {
+transform: translateY(-3px);
+}
+
+.summary-number {
+font-size: 3em;
+font-weight: bold;
+margin-bottom: 10px;
+}
+
+.very-high { color: #e74c3c; }
+.high { color: #f39c12; }
+.medium { color: #f1c40f; }
+.low { color: #27ae60; }
+
+.risks-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+gap: 25px;
+margin-top: 30px;
+}
+
+.risk-card {
+background: white;
+border-radius: 15px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+padding: 30px;
+transition: all 0.3s ease;
+border-top: 6px solid;
+position: relative;
+overflow: hidden;
+}
+
+.risk-card::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 6px;
+background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+0% { transform: translateX(-100%); }
+100% { transform: translateX(100%); }
+}
+
+.risk-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.risk-very-high { border-top-color: #e74c3c; }
+.risk-high { border-top-color: #f39c12; }
+.risk-medium { border-top-color: #f1c40f; }
+.risk-low { border-top-color: #27ae60; }
+
+.risk-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 20px;
+gap: 15px;
+}
+
+.risk-title {
+font-size: 1.3em;
+font-weight: bold;
+color: #2c3e50;
+flex: 1;
+}
+
+.risk-severity {
+padding: 8px 15px;
+border-radius: 25px;
+font-size: 0.8em;
+font-weight: bold;
+color: white;
+white-space: nowrap;
+}
+
+.severity-very-high { background: #e74c3c; }
+.severity-high { background: #f39c12; }
+.severity-medium { background: #f1c40f; color: #2c3e50; }
+.severity-low { background: #27ae60; }
+
+.risk-metrics {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 15px;
+margin: 20px 0;
+text-align: center;
+}
+
+.metric {
+background: #f8f9fa;
+padding: 15px;
+border-radius: 10px;
+}
+
+.metric-value {
+font-size: 1.8em;
+font-weight: bold;
+color: #2c3e50;
+}
+
+.metric-label {
+font-size: 0.9em;
+color: #7f8c8d;
+margin-top: 5px;
+}
+
+.risk-description, .risk-opportunity {
+color: #34495e;
+line-height: 1.7;
+background: #f8f9fa;
+padding: 20px;
+border-radius: 10px;
+margin-top: 15px;
+border-right: 4px solid #bdc3c7;
+}
+
+.risk-opportunity {
+border-right-color: #27ae60;
+margin-top: 10px;
+}
+
+.risk-impact {
+margin-top: 20px;
+}
+
+.impact-title {
+font-weight: bold;
+color: #e74c3c;
+margin-bottom: 10px;
+}
+
+.impact-list {
+list-style: none;
+padding-right: 15px;
+}
+
+.impact-list li {
+padding: 8px 0;
+border-bottom: 1px solid #ecf0f1;
+position: relative;
+}
+
+.impact-list li::before {
+content: '⚠️';
+margin-left: 10px;
+}
+
+.opportunity-title {
+font-weight: bold;
+color: #27ae60;
+margin-top: 20px;
+margin-bottom: 10px;
+}
+
+.opportunity-list {
+list-style: none;
+padding-right: 15px;
+}
+
+.opportunity-list li {
+padding: 8px 0;
+border-bottom: 1px solid #ecf0f1;
+position: relative;
+}
+
+.opportunity-list li::before {
+content: '✅';
+margin-left: 10px;
+}
+
+.strategies-section {
+padding: 50px 40px;
+background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+}
+
+.strategy-card {
+background: white;
+margin: 30px 0;
+border-radius: 20px;
+box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+overflow: hidden;
+transition: all 0.3s ease;
+}
+
+.strategy-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+}
+
+.strategy-header {
+background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+color: white;
+padding: 25px 30px;
+font-weight: bold;
+font-size: 1.3em;
+position: relative;
+}
+
+.strategy-header::after {
+content: '';
+position: absolute;
+bottom: -10px;
+left: 30px;
+width: 40px;
+height: 4px;
+background: rgba(255, 255, 255, 0.8);
+border-radius: 2px;
+}
+
+.strategy-content {
+padding: 30px;
+}
+
+.strategy-detail {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin-top: 20px;
+}
+
+.detail-item {
+background: #f8f9fa;
+padding: 20px;
+border-radius: 12px;
+border-right: 4px solid #27ae60;
+transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+background: #e9ecef;
+transform: translateX(-3px);
+}
+
+.detail-item h5 {
+color: #27ae60;
+margin-bottom: 8px;
+font-size: 1.1em;
+}
+
+.timeline-badge {
+display: inline-block;
+background: #3498db;
+color: white;
+padding: 5px 12px;
+border-radius: 15px;
+font-size: 0.8em;
+margin-top: 10px;
+}
+
+.summary-box {
+background: white;
+padding: 30px;
+border-radius: 15px;
+margin: 30px 0;
+box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.committee-recommendations {
+background: #f0f8ff;
+padding: 25px;
+border-radius: 15px;
+margin-top: 30px;
+border-left: 6px solid #3498db;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.committee-recommendations h4 {
+color: #34495e;
+font-size: 1.4em;
+margin-bottom: 15px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.innovation-section {
+background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+color: white;
+padding: 50px 40px;
+text-align: center;
+position: relative;
+}
+
+.innovation-score {
+font-size: 5em;
+font-weight: bold;
+margin: 30px 0;
+text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+position: relative;
+}
+
+.innovation-components {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+gap: 25px;
+margin-top: 40px;
+}
+
+.component-card {
+background: rgba(255, 255, 255, 0.15);
+padding: 25px;
+border-radius: 15px;
+backdrop-filter: blur(15px);
+border: 1px solid rgba(255, 255, 255, 0.2);
+transition: all 0.3s ease;
+}
+
+.component-card:hover {
+background: rgba(255, 255, 255, 0.2);
+transform: translateY(-3px);
+}
+
+.component-score {
+font-size: 2.5em;
+font-weight: bold;
+color: #f39c12;
+margin-bottom: 10px;
+}
+
+.component-title {
+font-size: 1.1em;
+font-weight: bold;
+margin-bottom: 10px;
+}
+
+.regulation-section {
+padding: 40px;
+background: #ecf0f1;
+}
+
+.regulation-table {
+width: 100%;
+background: white;
+border-radius: 15px;
+overflow: hidden;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+margin: 20px 0;
+}
+
+.regulation-table th,
+.regulation-table td {
+padding: 20px;
+text-align: right;
+border-bottom: 1px solid #ecf0f1;
+vertical-align: top;
+}
+
+.regulation-table th {
+background: #34495e;
+color: white;
+font-weight: bold;
+}
+
+.regulation-table tr:hover {
+background: #f8f9fa;
+}
+
+.footer {
+background: #2c3e50;
+color: white;
+text-align: center;
+padding: 30px;
+font-size: 0.9em;
+}
+
+.back-to-top {
+position: fixed;
+bottom: 30px;
+left: 30px;
+background: #3498db;
+color: white;
+width: 50px;
+height: 50px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+transition: all 0.3s ease;
+z-index: 1000;
+opacity: 0;
+transform: translateY(20px);
+}
+
+.back-to-top.visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+.back-to-top:hover {
+background: #2980b9;
+transform: translateY(-3px);
+box-shadow: 0 6px 20px rgba(52, 152, 219, 0.6);
+}
+
+@media (max-width: 768px) {
+.header h1 {
+font-size: 2.2em;
+}
+
+.nav-links {
+flex-direction: column;
+}
+
+.nav-links a {
+border-left: none;
+border-bottom: 1px solid #2c3e50;
+}
+
+.nav-links li:last-child a {
+border-bottom: none;
+}
+
+.risks-grid,
+.overview-grid,
+.innovation-components {
+grid-template-columns: 1fr;
+}
+
+.innovation-score {
+font-size: 3.5em;
+}
+
+.risk-header {
+flex-direction: column;
+align-items: flex-start;
+}
+
+.risk-metrics {
+grid-template-columns: 1fr;
+}
+
+.back-to-top {
+bottom: 20px;
+left: 20px;
+width: 45px;
+height: 45px;
+}
+
+.edit-toggle {
+top: 10px;
+left: 10px;
+padding: 12px 20px;
+font-size: 0.9em;
+}
+.pdf-export {
+top: 65px;
+left: 10px;
+padding: 12px 20px;
+font-size: 0.9em;
+}
+.html-export {
+top: 120px;
+left: 10px;
+padding: 12px 20px;
+font-size: 0.9em;
+}
+}
+
+html {
+scroll-behavior: smooth;
+}
+
+/* CSS משופר להדפסה - צמצום רווחים */
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+    
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        font-size: 9pt !important;
+        line-height: 1.2 !important;
+    }
+    
+    .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+    
+    .edit-toggle, .pdf-export, .html-export, .back-to-top, .nav-menu {
+        display: none !important;
+    }
+    
+    /* כותרת ראשית */
+    .header {
+        padding: 10px 10px !important;
+        margin: 0 !important;
+        page-break-after: avoid !important;
+    }
+    
+    .header h1 {
+        font-size: 20pt !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .header .subtitle {
+        font-size: 10pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .date-badge {
+        padding: 3px 8px !important;
+        margin-top: 5px !important;
+        font-size: 8pt !important;
+    }
+    
+    /* כותרות סקציות */
+    .section-header {
+        padding: 8px 10px !important;
+        font-size: 12pt !important;
+        margin: 0 !important;
+        page-break-after: avoid !important;
+    }
+    
+    .section-header::after {
+        display: none !important;
+    }
+    
+    /* סקציות */
+    .section {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .project-overview {
+        padding: 8px 10px !important;
+    }
+    
+    /* כרטיסי סקירה */
+    .overview-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 5px !important;
+        margin-top: 8px !important;
+    }
+    
+    .overview-card {
+        padding: 6px 8px !important;
+        border-radius: 5px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .overview-card h4 {
+        font-size: 9pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .overview-card p {
+        font-size: 8pt !important;
+        margin: 0 !important;
+    }
+    
+    /* מטרות ותוצרים */
+    .goals-section {
+        margin: 5px 10px !important;
+        padding: 8px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .goals-section h3 {
+        font-size: 11pt !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .goal-item, .deliverable-item {
+        margin: 5px 0 !important;
+        padding: 5px 8px !important;
+        font-size: 8pt !important;
+        border-radius: 3px !important;
+    }
+    
+    /* מיכל סיכונים */
+    .risks-container {
+        padding: 8px 10px !important;
+    }
+    
+    /* סיכום סיכונים */
+    .risk-summary {
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+    }
+    
+    .summary-card {
+        padding: 8px !important;
+        border-radius: 5px !important;
+    }
+    
+    .summary-number {
+        font-size: 16pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .summary-card div:last-child {
+        font-size: 7pt !important;
+    }
+    
+    /* כרטיסי סיכון */
+    .risks-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+        margin-top: 10px !important;
+    }
+    
+    .risk-card {
+        padding: 10px !important;
+        margin: 0 0 8px 0 !important;
+        page-break-inside: avoid !important;
+        border-radius: 5px !important;
+        border-top-width: 4px !important;
+    }
+    
+    .risk-card::before {
+        display: none !important;
+    }
+    
+    .risk-header {
+        margin-bottom: 8px !important;
+        gap: 8px !important;
+    }
+    
+    .risk-title {
+        font-size: 10pt !important;
+    }
+    
+    .risk-severity {
+        padding: 3px 8px !important;
+        font-size: 7pt !important;
+        border-radius: 12px !important;
+    }
+    
+    /* מטריקות סיכון */
+    .risk-metrics {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 5px !important;
+        margin: 8px 0 !important;
+    }
+    
+    .metric {
+        padding: 5px !important;
+        border-radius: 3px !important;
+    }
+    
+    .metric-value {
+        font-size: 12pt !important;
+    }
+    
+    .metric-label {
+        font-size: 7pt !important;
+        margin-top: 2px !important;
+    }
+    
+    /* תיאורי סיכון */
+    .risk-description, .risk-opportunity {
+        font-size: 8pt !important;
+        padding: 5px 8px !important;
+        margin-top: 5px !important;
+        border-radius: 3px !important;
+        line-height: 1.3 !important;
+    }
+    
+    /* רשימות השפעה והזדמנויות */
+    .impact-title, .opportunity-title {
+        font-size: 9pt !important;
+        margin-top: 8px !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .impact-list, .opportunity-list {
+        padding-right: 10px !important;
+    }
+    
+    .impact-list li, .opportunity-list li {
+        font-size: 8pt !important;
+        padding: 3px 0 !important;
+    }
+    
+    /* אסטרטגיות */
+    .strategies-section {
+        padding: 10px !important;
+    }
+    
+    .strategy-card {
+        margin: 8px 0 !important;
+        page-break-inside: avoid !important;
+        border-radius: 5px !important;
+    }
+    
+    .strategy-header {
+        padding: 8px 10px !important;
+        font-size: 10pt !important;
+    }
+    
+    .strategy-header::after {
+        display: none !important;
+    }
+    
+    .strategy-content {
+        padding: 8px 10px !important;
+    }
+    
+    .strategy-detail {
+        gap: 5px !important;
+        margin-top: 8px !important;
+    }
+    
+    .detail-item {
+        padding: 5px 8px !important;
+        border-radius: 3px !important;
+    }
+    
+    .detail-item h5 {
+        font-size: 9pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .detail-item p {
+        font-size: 8pt !important;
+        margin: 0 !important;
+    }
+    
+    .timeline-badge {
+        padding: 2px 6px !important;
+        font-size: 7pt !important;
+        margin-top: 3px !important;
+    }
+    
+    /* סיכומים */
+    .summary-box {
+        padding: 10px !important;
+        margin: 8px 0 !important;
+        border-radius: 5px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .summary-box h3 {
+        font-size: 11pt !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .summary-box p {
+        font-size: 8pt !important;
+        line-height: 1.3 !important;
+    }
+    
+    /* המלצות ועדה */
+    .committee-recommendations {
+        padding: 8px !important;
+        margin-top: 8px !important;
+        border-left-width: 4px !important;
+        border-radius: 3px !important;
+    }
+    
+    .committee-recommendations h4 {
+        font-size: 10pt !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .committee-recommendations p {
+        font-size: 8pt !important;
+    }
+    
+    /* חדשנות */
+    .innovation-section {
+        padding: 10px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .innovation-score {
+        font-size: 24pt !important;
+        margin: 10px 0 !important;
+    }
+    
+    .innovation-components {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 5px !important;
+        margin-top: 10px !important;
+    }
+    
+    .component-card {
+        padding: 8px !important;
+        border-radius: 5px !important;
+    }
+    
+    .component-score {
+        font-size: 14pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .component-title {
+        font-size: 9pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .component-card p {
+        font-size: 8pt !important;
+        margin: 0 !important;
+    }
+    
+    /* טבלת רגולציה */
+    .regulation-section {
+        padding: 8px 10px !important;
+    }
+    
+    .regulation-section > p {
+        font-size: 9pt !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .regulation-table {
+        font-size: 8pt !important;
+        margin: 8px 0 !important;
+        border-radius: 5px !important;
+    }
+    
+    .regulation-table th, .regulation-table td {
+        padding: 5px 8px !important;
+        border-bottom-width: 1px !important;
+    }
+    
+    .regulation-table th {
+        font-size: 9pt !important;
+    }
+    
+    /* כותרת תחתונה */
+    .footer {
+        padding: 10px !important;
+        font-size: 8pt !important;
+        margin-top: 10px !important;
+    }
+    
+    .footer div {
+        margin-top: 8px !important;
+        padding-top: 8px !important;
+        font-size: 7pt !important;
+    }
+    
+    /* כללי */
+    h1, h2, h3, h4, h5, h6 {
+        margin-top: 0 !important;
+        margin-bottom: 5px !important;
+        page-break-after: avoid !important;
+    }
+    
+    p {
+        margin: 0 0 5px 0 !important;
+    }
+    
+    ul, ol {
+        margin: 0 !important;
+        padding-right: 15px !important;
+    }
+    
+    li {
+        margin: 0 !important;
+        padding: 2px 0 !important;
+    }
+    
+    /* הגדרות עמוד */
+    @page {
+        margin: 10mm;
+        size: A4;
+    }
+    
+    /* מונע שבירת דפים באמצע אלמנטים */
+    .risk-card, .strategy-card, .overview-card, .summary-box, 
+    .goals-section, .committee-recommendations, .component-card {
+        page-break-inside: avoid !important;
+    }
+    
+    /* רווח בין סקציות */
+    .section + .section {
+        margin-top: 10px !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<button class="edit-toggle" id="editToggle">🎨 התחל עריכה</button>
+<button class="pdf-export" id="pdfExport">📄 ייצוא ל-PDF</button>
+<button class="html-export" id="htmlExport">💾 שמור כ-HTML</button>
+
+<div class="success-message show" id="successMessage">✅ השינויים נשמרו!</div>
+
+<header class="header">
+<h1 class="editable" contenteditable="false">דוח ניהול סיכונים מקיף</h1>
+<div class="subtitle editable" contenteditable="false">פרויקט "למידה מותאמת אישית 720" - יישום מערכת הוראה חדשנית</div>
+<div class="date-badge editable" contenteditable="false">משרד החינוך • 2025</div>
+</header>
+
+<nav class="nav-menu">
+<ul class="nav-links">
+<li><a href="#project" class="nav-link active">📋 הגדרת הפרויקט</a></li>
+<li><a href="#risks" class="nav-link active">⚠️ ניהול סיכונים</a></li>
+<li><a href="#strategies" class="nav-link active">📈 תוכנית התמודדות</a></li>
+<li><a href="#innovation" class="nav-link active">🚀 אסדרת חדשנות</a></li>
+<li><a href="#innovation-level" class="nav-link active">📊 רמת החדשנות</a></li>
+<li><a href="#regulation-compliance" class="nav-link active">✅ התאמה לדרישות אסדרה</a></li>
+<li><a href="#executive-summary-section" class="nav-link active">📝 סיכום מנהלים והמלצות</a></li>
+</ul>
+</nav>
+
+<section id="project" class="section">
+<div class="section-header editable" contenteditable="false">📋 הגדרת הפרויקט</div>
+
+<div class="project-overview">
+<h2 style="text-align: center; color: #2c3e50; font-size: 2.2em; margin-bottom: 30px;" class="editable" contenteditable="false">פרטי הפרויקט</h2>
+<div class="overview-grid">
+<div class="overview-card">
+<h4><span class="icon">👤</span><span class="editable" contenteditable="false">מנהל הפרויקט</span></h4>
+<p class="editable" contenteditable="false">צוות אגף מו"פ ניסויים ויזמות</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🏢</span><span class="editable" contenteditable="false">ארגון</span></h4>
+<p class="editable" contenteditable="false">משרד החינוך - אגף מו"פ ניסויים ויזמות</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🌍</span><span class="editable" contenteditable="false">היקף הפרויקט</span></h4>
+<p class="editable" contenteditable="false">ארצי - כלל המערכת החינוכית</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">📅</span><span class="editable" contenteditable="false">לוח זמנים</span></h4>
+<p class="editable" contenteditable="false">שנה"ל תשפ"ה-תשפ"ח (2024-2028)</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🚀</span><span class="editable" contenteditable="false">סוג הפרויקט</span></h4>
+<p class="editable" contenteditable="false">מהפכה פדגוגית-טכנולוגית בחינוך מותאם אישית</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🤝</span><span class="editable" contenteditable="false">שותפים רגולטורים</span></h4>
+<p class="editable" contenteditable="false">המזכירות הפדגוגית, מינהל חדשנות וטכנולוגיה, ועדת אסדרת חדשנות</p>
+</div>
+</div>
+</div>
+
+<div class="goals-section">
+<h3 class="editable" contenteditable="false">🎯 מטרות הפרויקט (3 מטרות מרכזיות)</h3>
+<div class="goal-item editable" contenteditable="false">
+<strong>1. יישום מערכת הוראה מותאמת אישית מבוססת תהליכים</strong><br>
+פיתוח ויישום מערכת שלמה ללמידה מותאמת אישית הכוללת 6 תהליכים מרכזיים: הכרות ומיפוי הלומד, הצבת יעדים, למידה דינמית, הערכה ורפלקציה, ליווי תהליכי למידה, וסביבה תומכת
+</div>
+<div class="goal-item editable" contenteditable="false">
+<strong>2. פיתוח מערכת טכנולוגית מתקדמת מבוססת בינה מלאכותית</strong><br>
+בניית תשתית טכנולוגית מקיפה הכוללת אינטגרציה בין למידה פיזית ודיגיטלית, אנליטיקה מתקדמת, והתאמה אישית דינמית של תכנים ושיטות למידה לכל תלמיד
+</div>
+<div class="goal-item editable" contenteditable="false">
+<strong>3. פיתוח פעלנות וכשירויות למאה ה-21 על בסיס מצפן הלמידה 2030</strong><br>
+טיפוח פעלנות התלמיד דרך מחזוריות של ציפיה-פעולה-רפלקציה, ופיתוח כשירויות טרנספורמטיביות הכוללות יצירת ערך חדש, התמודדות עם דילמות ולקיחת אחריות
+</div>
+</div>
+
+<div class="goals-section">
+<h3 class="editable" contenteditable="false">📋 תוצרים מצופים</h3>
+<div class="deliverable-item editable" contenteditable="false">
+<strong>מסמך אפיון תהליכים מקיף</strong> - מסמך מפורט המגדיר את 6 התהליכים המרכזיים ללמידה מותאמת אישית
+</div>
+<div class="deliverable-item editable" contenteditable="false">
+<strong>מערכת טכנולוגית תומכת</strong> - פלטפורמה דיגיטלית מתקדמת עם דרישות פונקציונליות מפורטות
+</div>
+<div class="deliverable-item editable" contenteditable="false">
+<strong>מודלים פדגוגיים יישומיים</strong> - 4 מודלים מעשיים ליישום למידה מותאמת אישית בכיתה
+</div>
+<div class="deliverable-item editable" contenteditable="false">
+<strong>תוכנית הכשרה מקצועית</strong> - מסלול פיתוח מקצועי למורים ומנהלים להובלת השינוי הפדגוגי
+</div>
+</div>
+</section>
+
+<section id="risks" class="section">
+<div class="section-header editable" contenteditable="false">⚠️ ניהול סיכונים</div>
+
+<div class="risks-container">
+<div class="risk-summary">
+<div class="summary-card">
+<div class="summary-number very-high editable" contenteditable="false">1</div>
+<div class="editable" contenteditable="false">סיכונים בחומרה<br>גבוהה מאוד</div>
+</div>
+<div class="summary-card">
+<div class="summary-number high editable" contenteditable="false">2</div>
+<div class="editable" contenteditable="false">סיכונים בחומרה<br>גבוהה</div>
+</div>
+<div class="summary-card">
+<div class="summary-number medium editable" contenteditable="false">1</div>
+<div class="editable" contenteditable="false">סיכונים בחומרה<br>בינונית</div>
+</div>
+<div class="summary-card">
+<div class="summary-number low editable" contenteditable="false">1</div>
+<div class="editable" contenteditable="false">סיכונים בחומרה<br>נמוכה</div>
+</div>
+</div>
+
+<div class="risks-grid">
+<div class="risk-card risk-very-high">
+<div class="risk-header">
+<div class="risk-title editable" contenteditable="false">התנגדות מערכתית לשינוי פרדיגמטי בהוראה (נגזר ממטרות 1-3)</div>
+<div class="risk-severity severity-very-high editable" contenteditable="false">חומרה גבוהה מאוד</div>
+</div>
+<div class="risk-metrics">
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">9</div>
+<div class="metric-label editable" contenteditable="false">הסתברות</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">10</div>
+<div class="metric-label editable" contenteditable="false">עוצמת נזק</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">90</div>
+<div class="metric-label editable" contenteditable="false">דרגת חומרה</div>
+</div>
+</div>
+<div class="risk-description editable" contenteditable="false">
+המעבר ממודל הוראה מסורתי פרונטלי למערכת תהליכים מורכבת דורש שינוי תפיסתי עמוק בקרב מורים, מנהלים והורים. התנגדות צפויה לשינוי דפוסי עבודה מושרשים, חשש מטכנולוגיה מתקדמת וספקות לגבי יעילות הגישה החדשה.
+</div>
+<div class="risk-impact">
+<div class="impact-title editable" contenteditable="false">השלכות אפשריות:</div>
+<ul class="impact-list">
+<li class="editable" contenteditable="false">כישלון ביישום או יישום חלקי וגרוע של המערכת</li>
+<li class="editable" contenteditable="false">זבוב הזמן והמשאבים הרבים שהושקעו בפיתוח</li>
+<li class="editable" contenteditable="false">פגיעה באיכות החינוך ובהישגי התלמידים במהלך המעבר</li>
+</ul>
+</div>
+<div>
+<div class="opportunity-title editable" contenteditable="false">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable" contenteditable="false">יצירת דור חדש של מורים חדשניים ומובילי שינוי</li>
+<li class="editable" contenteditable="false">הובלת ישראל כמדינה חלוצה בחינוך מותאם אישית</li>
+<li class="editable" contenteditable="false">שיפור משמעותי במוטיבציה ובהישגי התלמידים</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-high">
+<div class="risk-header">
+<div class="risk-title editable" contenteditable="false">מורכבות טכנולוגית ואתגרי אינטגרציה (נגזר ממטרה 2)</div>
+<div class="risk-severity severity-high editable" contenteditable="false">חומרה גבוהה</div>
+</div>
+<div class="risk-metrics">
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">8</div>
+<div class="metric-label editable" contenteditable="false">הסתברות</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">8</div>
+<div class="metric-label editable" contenteditable="false">עוצמת נזק</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">64</div>
+<div class="metric-label editable" contenteditable="false">דרגת חומרה</div>
+</div>
+</div>
+<div class="risk-description editable" contenteditable="false">
+פיתוח מערכת טכנולוגית מתקדמת הכוללת בינה מלאכותית, אנליטיקה רב-ממדית ואינטגרציה בין סביבות פיזיות ודיגיטליות מציב אתגרים טכניים משמעותיים. סיכון של עיכובים בפיתוח, בעיות ביצועים ותקלות במערכת.
+</div>
+<div class="risk-impact">
+<div class="impact-title editable" contenteditable="false">השלכות אפשריות:</div>
+<ul class="impact-list">
+<li class="editable" contenteditable="false">עיכובים משמעותיים בלוח הזמנים והפעלת המערכת</li>
+<li class="editable" contenteditable="false">עלויות פיתוח גבוהות מהמתוכנן וחריגה מהתקציב</li>
+<li class="editable" contenteditable="false">חוויית משתמש לקויה שתפגע באימוץ המערכת</li>
+</ul>
+</div>
+<div>
+<div class="opportunity-title editable" contenteditable="false">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable" contenteditable="false">פיתוח פתרונות טכנולוגיים מתקדמים לשוק הגלובלי</li>
+<li class="editable" contenteditable="false">יצירת מרכז מומחיות בטכנולוגיות חינוך מתקדמות</li>
+<li class="editable" contenteditable="false">שיתופי פעולה עם חברות טכנולוגיה מובילות</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-high">
+<div class="risk-header">
+<div class="risk-title editable" contenteditable="false">קושי במדידה והערכה של פעלנות וכשירויות (נגזר ממטרה 3)</div>
+<div class="risk-severity severity-high editable" contenteditable="false">חומרה גבוהה</div>
+</div>
+<div class="risk-metrics">
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">7</div>
+<div class="metric-label editable" contenteditable="false">הסתברות</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">7</div>
+<div class="metric-label editable" contenteditable="false">עוצמת נזק</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">49</div>
+<div class="metric-label editable" contenteditable="false">דרגת חומרה</div>
+</div>
+</div>
+<div class="risk-description editable" contenteditable="false">
+פיתוח פעלנות וכשירויות טרנספורמטיביות הם תהליכים מורכבים וארוכי טווח שקשה למדוד בכלים מסורתיים. יש סיכון שהיעדר מדדים ברורים יוביל לביקורת על יעילות התוכנית ולאובדן תמיכה.
+</div>
+<div class="risk-impact">
+<div class="impact-title editable" contenteditable="false">השלכות אפשריות:</div>
+<ul class="impact-list">
+<li class="editable" contenteditable="false">קושי בהוכחת תרומת הפרויקט להישגי התלמידים</li>
+<li class="editable" contenteditable="false">ביקורת ציבורית ופוליטית על השקעת משאבים</li>
+<li class="editable" contenteditable="false">חזרה למדדים כמותיים מסורתיים שאינם משקפים את היעדים</li>
+</ul>
+</div>
+<div>
+<div class="opportunity-title editable" contenteditable="false">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable" contenteditable="false">פיתוח כלי הערכה חדשניים למיומנויות המאה ה-21</li>
+<li class="editable" contenteditable="false">מחקר פדגוגי פורץ דרך בשיתוף האקדמיה</li>
+<li class="editable" contenteditable="false">יצירת סטנדרטים חדשים להערכת למידה מותאמת אישית</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-medium">
+<div class="risk-header">
+<div class="risk-title editable" contenteditable="false">עומס הטמעה על צוותי החינוך (נגזר ממטרות 1-2)</div>
+<div class="risk-severity severity-medium editable" contenteditable="false">חומרה בינונית</div>
+</div>
+<div class="risk-metrics">
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">6</div>
+<div class="metric-label editable" contenteditable="false">הסתברות</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">6</div>
+<div class="metric-label editable" contenteditable="false">עוצמת נזק</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">36</div>
+<div class="metric-label editable" contenteditable="false">דרגת חומרה</div>
+</div>
+</div>
+<div class="risk-description editable" contenteditable="false">
+הטמעת המערכת דורשת למידה של תהליכים חדשים, השתלטות על טכנולוגיות מתקדמות ושינוי דפוסי עבודה. עלול להיווצר עומס רב על המורים במהלך תקופת המעבר.
+</div>
+<div class="risk-impact">
+<div class="impact-title editable" contenteditable="false">השלכות אפשריות:</div>
+<ul class="impact-list">
+<li class="editable" contenteditable="false">תחלואה מקצועית וירידה במוטיבציה של המורים</li>
+<li class="editable" contenteditable="false">השפעה זמנית על איכות ההוראה במהלך תקופת הלמידה</li>
+<li class="editable" contenteditable="false">עזיבה של מורים ותיקים שמתקשים להתמודד עם השינוי</li>
+</ul>
+</div>
+<div>
+<div class="opportunity-title editable" contenteditable="false">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable" contenteditable="false">פיתוח מקצועי מתקדם ושדרוג כישורי הצוות</li>
+<li class="editable" contenteditable="false">יצירת קהילות למידה מקצועיות חזקות</li>
+<li class="editable" contenteditable="false">משיכת מורים צעירים וחדשניים למערכת</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-low">
+<div class="risk-header">
+<div class="risk-title editable" contenteditable="false">פערים דיגיטליים ושוויון גישה (נגזר ממטרה 2)</div>
+<div class="risk-severity severity-low editable" contenteditable="false">חומרה נמוכה</div>
+</div>
+<div class="risk-metrics">
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">4</div>
+<div class="metric-label editable" contenteditable="false">הסתברות</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">5</div>
+<div class="metric-label editable" contenteditable="false">עוצמת נזק</div>
+</div>
+<div class="metric">
+<div class="metric-value editable" contenteditable="false">20</div>
+<div class="metric-label editable" contenteditable="false">דרגת חומרה</div>
+</div>
+</div>
+<div class="risk-description editable" contenteditable="false">
+ייתכנו פערים בגישה לטכנולוגיות מתקדמות בין בתי ספר שונים ואוכלוסיות שונות, מה שעלול ליצור אי-שוויון בהזדמנויות הלמידה.
+</div>
+<div class="risk-impact">
+<div class="impact-title editable" contenteditable="false">השלכות אפשריות:</div>
+<ul class="impact-list">
+<li class="editable" contenteditable="false">העמקת פערים חברתיים וכלכליים בחינוך</li>
+<li class="editable" contenteditable="false">יישום לא אחיד של המערכת במוסדות שונים</li>
+<li class="editable" contenteditable="false">ביקורת על אי-שוויון בהשקעה בבתי ספר</li>
+</ul>
+</div>
+<div>
+<div class="opportunity-title editable" contenteditable="false">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable" contenteditable="false">יצירת מנגנוני סיוע וחלוקה צודקת של משאבים</li>
+<li class="editable" contenteditable="false">שותפויות עם ארגונים ותורמים לצמצום פערים</li>
+<li class="editable" contenteditable="false">פיתוח פתרונות חסכוניים ונגישים לכלל האוכלוסיה</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="strategies" class="section">
+<div class="section-header editable" contenteditable="false">📈 תוכנית התמודדות עם סיכונים</div>
+<div class="strategies-section">
+<div class="strategy-card">
+<div class="strategy-header editable" contenteditable="false">אסטרטגיה 1: יישום מדורג עם ליווי צמוד</div>
+<div class="strategy-content">
+<p class="editable" contenteditable="false">הטמעה הדרגתית של המערכת בגלים, החל מבתי ספר מובילים המשמשים כמודל. כל גל כולל הכשרה מקיפה, ליווי צמוד של מומחים, ותמיכה טכנית רציפה למניעת התנגדות ולהבטחת הצלחה.</p>
+<div class="strategy-detail">
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">שלב א': פיילוט</h5>
+<p class="editable" contenteditable="false">20 בתי ספר מובילים עם צוותים מוכנים לשינוי</p>
+<span class="timeline-badge editable" contenteditable="false">שנה 1</span>
+</div>
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">שלב ב': הרחבה</h5>
+<p class="editable" contenteditable="false">100 בתי ספר נוספים עם תמיכה צמודה</p>
+<span class="timeline-badge editable" contenteditable="false">שנה 2-3</span>
+</div>
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">שלב ג': יישום רחב</h5>
+<p class="editable" contenteditable="false">הטמעה מלאה במערכת החינוך</p>
+<span class="timeline-badge editable" contenteditable="false">שנה 4</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="strategy-card">
+<div class="strategy-header editable" contenteditable="false">אסטרטגיה 2: פיתוח טכנולוגי מבוקר ואמין</div>
+<div class="strategy-content">
+        <p class="editable" contenteditable="false">פיתוח המערכת הטכנולוגית בשיטת Agile עם מחזורי פיתוח קצרים, בדיקות רציפות ושיתוף פעולה הדוק עם המשתמשים. דגש על פשטות, אמינות וחוויית משתמש מיטבית.</p>
+        <div class="strategy-detail">
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">פיתוח MVP</h5>
+<p class="editable" contenteditable="false">גרסת בסיס פעילה עם התכונות הבסיסיות</p>
+<span class="timeline-badge editable" contenteditable="false">חודשים 1-6</span>
+</div>
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">בדיקות משתמשים</h5>
+<p class="editable" contenteditable="false">בדיקות נרחבות עם מורים ותלמידים</p>
+<span class="timeline-badge editable" contenteditable="false">חודשים 7-12</span>
+</div>
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">שדרוגים מתמידים</h5>
+<p class="editable" contenteditable="false">עדכונים על בסיס המשוב ממשתמשים</p>
+<span class="timeline-badge editable" contenteditable="false">מתמיד</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="strategy-card">
+<div class="strategy-header editable" contenteditable="false">אסטרטגיה 3: מערכת מדידה והערכה מתקדמת</div>
+<div class="strategy-content">
+<p class="editable" contenteditable="false">פיתוח כלי מדידה חדשניים המשלבים הערכה כמותית ואיכותית של פעלנות וכשירויות. שימוש בטכנולוגיות מתקדמות לתיעוד התקדמות ומתן משוב מיידי למורים, תלמידים והורים.</p>
+<div class="strategy-detail">
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">תיקי עבודות דיגיטליים</h5>
+<p class="editable" contenteditable="false">מערכת לתיעוד התפתחות אישית לאורך זמן</p>
+<span class="timeline-badge editable" contenteditable="false">שנה 1</span>
+</div>
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">אנליטיקה מתקדמת</h5>
+<p class="editable" contenteditable="false">כלי ניתוח נתונים לזיהוי דפוסי למידה</p>
+<span class="timeline-badge editable" contenteditable="false">שנה 2</span>
+</div>
+<div class="detail-item">
+<h5 class="editable" contenteditable="false">מחקר מלווה</h5>
+<p class="editable" contenteditable="false">מחקר אקדמי להוכחת יעילות המערכת</p>
+<span class="timeline-badge editable" contenteditable="false">שנים 1-4</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="innovation" class="section">
+<div class="section-header editable" contenteditable="false">🚀 אסדרת חדשנות</div>
+<div class="risks-container">
+<p class="editable" style="text-align: center; font-size: 1.1em; margin-bottom: 25px;" contenteditable="false">
+פרויקט "למידה מותאמת אישית 720" מהווה מהפכה פדגוגית-טכנולוגית המותאמת לעקרונות חדשנות אחראית (RRI) ולדרישות מצפן הלמידה 2030
+</p>
+<div class="summary-box">
+<h3 style="text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px;" class="editable" contenteditable="false">הגדרת רמת החדשנות</h3>
+<p class="editable" contenteditable="false">הפרויקט מייצג שינוי פרדיגמטי במערכת החינוך, תוך מעבר ממודל הוראה מסורתי למערכת תהליכים מורכבת ומותאמת אישית. החדשנות מתבטאת בפיתוח שישה תהליכים מרכזיים התומכים בפעלנות התלמיד ובכשירויות המאה ה-21, תוך שילוב טכנולוגיות מתקדמות כמו בינה מלאכותית ואנליטיקה רב-ממדית.</p>
+<div class="committee-recommendations">
+<h4><span class="icon">👥</span><span class="editable" contenteditable="false">המלצת הצוות המקצועי לאסדרת חדשנות:</span></h4>
+<p class="editable" contenteditable="false">מומלץ לאשר פיילוט מורחב ב-20 מוסדות חינוך למשך שנתיים, תוך קיום ניסוי מבוקר עם קבוצת ביקורת. התנאים לאישור: (1) פיתוח מערכת הערכה מתקדמת לכשירויות, (2) הכשרה מקיפה לצוותי חינוך, (3) תמיכה טכנולוגית מלאה, (4) מחקר מלווה של האקדמיה לבחינת השפעות ארוכות טווח</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="innovation-level" class="section innovation-section">
+<div class="section-header editable" contenteditable="false">📊 רמת החדשנות בפרויקט</div>
+<p class="editable" style="font-size: 1.2em; max-width: 800px; margin: 20px auto 40px; color: rgba(255,255,255,0.9);" contenteditable="false">
+רמת החדשנות נמדדת על פי ארבעה קריטריונים מרכזיים המבוססים על מצפן הלמידה 2030 ועקרונות חדשנות אחראית
+</p>
+<div class="innovation-score editable" contenteditable="false">8.8 / 10</div>
+<div class="innovation-components">
+<div class="component-card">
+<div class="component-score editable" contenteditable="false">9.5</div>
+<div class="component-title editable" contenteditable="false">השפעה פדגוגית</div>
+<p class="editable" contenteditable="false">מהפכה מלאה בתפיסת הלמידה - מעבר למערכת תהליכים מותאמת אישית עם פיתוח פעלנות וכשירויות טרנספורמטיביות</p>
+</div>
+<div class="component-card">
+<div class="component-score editable" contenteditable="false">9.0</div>
+<div class="component-title editable" contenteditable="false">מורכבות טכנולוגית</div>
+<p class="editable" contenteditable="false">אינטגרציה מתקדמת של בינה מלאכותית, אנליטיקה רב-ממדית וחיבור בין סביבות פיזיות ודיגיטליות</p>
+</div>
+<div class="component-card">
+<div class="component-score editable" contenteditable="false">8.5</div>
+<div class="component-title editable" contenteditable="false">שינוי ארגוני</div>
+<p class="editable" contenteditable="false">שינוי מהותי בתפקיד המורה למנטור, מבנה גמיש של זמן ומרחב, וקהילות למידה מקצועיות</p>
+</div>
+<div class="component-card">
+<div class="component-score editable" contenteditable="false">8.0</div>
+<div class="component-title editable" contenteditable="false">סיכון טכנולוגי</div>
+<p class="editable" contenteditable="false">אתגרים בפיתוח מערכת מורכבת ובאינטגרציה עם מערכות קיימות, אך עם מסלול פיתוח מבוקר</p>
+</div>
+</div>
+</section>
+
+<section id="regulation-compliance" class="section">
+<div class="section-header editable" contenteditable="false">✅ התאמה לדרישות אסדרה</div>
+<div class="regulation-section">
+<p class="editable" style="font-size: 1.1em; text-align: center; margin-bottom: 30px;" contenteditable="false">
+הפרויקט תואם במלואו לחוזר מנכ"ל לאסדרת חדשנות ולעקרונות חדשנות אחראית (RRI)
+</p>
+<div class="regulation-table">
+<table>
+<thead>
+<tr>
+<th class="editable" contenteditable="false">דרישת אסדרה</th>
+<th class="editable" contenteditable="false">תיאור</th>
+<th class="editable" contenteditable="false">סטטוס התאמה</th>
+<th class="editable" contenteditable="false">פעולות נדרשות</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="editable" contenteditable="false">חדשנות אחראית (RRI)</td>
+<td class="editable" contenteditable="false">עמידה בעקרונות RRI: אתיקה, שוויון, נגישות ושקיפות</td>
+<td class="editable" style="color: #27ae60; font-weight: bold;" contenteditable="false">עמידה מלאה</td>
+<td class="editable" contenteditable="false">שילוב ועדה אתית לליווי הפרויקט</td>
+</tr>
+<tr>
+<td class="editable" contenteditable="false">פעלנות ותכלית</td>
+<td class="editable" contenteditable="false">פיתוח פעלנות התלמיד ותחושת תכלית על בסיס מצפן הלמידה 2030</td>
+<td class="editable" style="color: #27ae60; font-weight: bold;" contenteditable="false">עמידה מלאה</td>
+<td class="editable" contenteditable="false">תיעוד שיטתי של התפתחות הפעלנות</td>
+</tr>
+<tr>
+<td class="editable" contenteditable="false">גמישות פדגוגית</td>
+<td class="editable" contenteditable="false">התאמה אישית של תהליכי למידה ושיטות הערכה</td>
+<td class="editable" style="color: #27ae60; font-weight: bold;" contenteditable="false">עמידה מלאה</td>
+<td class="editable" contenteditable="false">פיתוח מחוונים גמישים להערכה</td>
+</tr>
+<tr>
+<td class="editable" contenteditable="false">הפחתה רגולטורי</td>
+<td class="editable" contenteditable="false">הפחתת עומס בירוקרטי ומתן חופש פדגוגי</td>
+<td class="editable" style="color: #f39c12; font-weight: bold;" contenteditable="false">בפיתוח</td>
+<td class="editable" contenteditable="false">תיאום עם רגולטורים לצמצום דרישות</td>
+</tr>
+<tr>
+<td class="editable" contenteditable="false">מערכות תמיכה</td>
+<td class="editable" contenteditable="false">הכשרה מקיפה וליווי צמוד לצוותי חינוך</td>
+<td class="editable" style="color: #27ae60; font-weight: bold;" contenteditable="false">עמידה מלאה</td>
+<td class="editable" contenteditable="false">הרחבת תוכניות הכשרה והשתלמות</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="executive-summary-section" class="section">
+<div class="section-header editable" contenteditable="false">📝 סיכום מנהלים והמלצות</div>
+<div class="risks-container">
+<div class="summary-box" style="margin-bottom: 40px;">
+<h3 style="text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px;" class="editable" contenteditable="false">סיכום מנהלים: פרויקט למידה מותאמת אישית במבט על</h3>
+<p class="editable" contenteditable="false">פרויקט "למידה מותאמת אישית 720" מייצג מהפכה פדגוגית-טכנולוגית מקיפה המבוססת על מצפן הלמידה 2030. המערכת כוללת שישה תהליכים מרכזיים לפיתוח פעלנות וכשירויות המאה ה-21, תוך שילוב טכנולוגיות מתקדמות. רמת החדשנות גבוהה (8.8/10) עם השפעה פדגוגית מהפכנית ומורכבות טכנולוגית משמעותית. הסיכונים המרכזיים נוגעים להתנגדות לשינוי ולמורכבות הטכנולוגית, אך ההזדמנויות להובלת החינוך העולמי ושיפור הישגי התלמידים הן משמעותיות.</p>
+</div>
+
+<div class="summary-box">
+<h3 style="text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px;" class="editable" contenteditable="false">המלצות מרכזיות לוועדה:</h3>
+<ul style="list-style: none; padding: 0; margin: 0;">
+<li class="editable" style="font-size: 1.1em; margin-bottom: 15px; background: #e6f7ff; padding: 15px; border-radius: 10px; border-right: 5px solid #3498db;" contenteditable="false">
+<strong>1. אישור פיילוט מבוקר:</strong> אישור ניסוי בקרה ב-20 בתי ספר למשך שנתיים כדי לבחון יעילות המערכת ביישום תהליכי הלמידה המותאמת אישית (מטרה 1)
+</li>
+<li class="editable" style="font-size: 1.1em; margin-bottom: 15px; background: #e6f7ff; padding: 15px; border-radius: 10px; border-right: 5px solid #3498db;" contenteditable="false">
+<strong>2. השקעה בפיתוח טכנולוגי:</strong> הקצאת תקציב של 80 מיליון ש"ח לפיתוח המערכת הטכנולוגית המתקדמת ולתשתיות נדרשות (מטרה 2)
+</li>
+<li class="editable" style="font-size: 1.1em; margin-bottom: 15px; background: #e6f7ff; padding: 15px; border-radius: 10px; border-right: 5px solid #3498db;" contenteditable="false">
+<strong>3. מחקר מלווה מקיף:</strong> הקמת ועדת מחקר בין-אקדמית למעקב אחר פיתוח הפעלנות והכשירויות, עם מדדים חדשניים למידה (מטרה 3)
+</li>
+<li class="editable" style="font-size: 1.1em; margin-bottom: 15px; background: #e6f7ff; padding: 15px; border-radius: 10px; border-right: 5px solid #3498db;" contenteditable="false">
+<strong>4. הכשרה מקצועית נרחבת:</strong> פיתוח תוכנית הכשרה רב-שנתית לצוותי חינוך, הכוללת ליווי צמוד ופיתוח קהילות למידה מקצועיות
+</li>
+<li class="editable" style="font-size: 1.1em; margin-bottom: 15px; background: #e6f7ff; padding: 15px; border-radius: 10px; border-right: 5px solid #3498db;" contenteditable="false">
+<strong>5. מנגנוני הפחתה רגולטורי:</strong> יצירת מסגרת גמישה המאפשרת יישום הפרויקט תוך הפחתת עומס בירוקרטי ומתן חופש פדגוגי
+</li>
+<li class="editable" style="font-size: 1.1em; margin-bottom: 15px; background: #e6f7ff; padding: 15px; border-radius: 10px; border-right: 5px solid #3498db;" contenteditable="false">
+<strong>6. ועדת מעקב והכוונה:</strong> הקמת ועדת היגוי מקצועית לליווי הפרויקט, כולל נציגי אקדמיה, מומחי טכנולוגיה ומנהיגי חינוך
+</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<p class="editable" contenteditable="false">© 2025 משרד החינוך. כל הזכויות שמורות לפרויקט למידה מותאמת אישית 720.</p>
+<div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #34495e; font-size: 0.8em; opacity: 0.8;">
+<p class="editable" contenteditable="false"><strong>פיתוח ועיצוב המוצר:</strong> ד"ר אסף אוזן</p>
+</div>
+</footer>
+</div>
+
+<button class="back-to-top" id="backToTop">⬆️</button>
+
+<script>
+// הגדרת משתנים גלובליים
+const editToggleButton = document.getElementById('editToggle');
+const pdfExportButton = document.getElementById('pdfExport');
+const htmlExportButton = document.getElementById('htmlExport');
+const backToTopButton = document.getElementById('backToTop');
+const successMessage = document.getElementById('successMessage');
+const editableElements = document.querySelectorAll('.editable');
+let isEditing = false;
+
+// פונקציית החלפת מצב עריכה
+function toggleEdit() {
+    isEditing = !isEditing;
+    editableElements.forEach(el => {
+        el.contentEditable = isEditing;
+    });
+    
+    if (isEditing) {
+        editToggleButton.textContent = '💾 סיים עריכה';
+        editToggleButton.classList.add('active');
+        showMessage('✅ מצב עריכה הופעל!');
+    } else {
+        editToggleButton.textContent = '🎨 התחל עריכה';
+        editToggleButton.classList.remove('active');
+        showMessage('✅ השינויים נשמרו!');
+    }
+}
+
+// פונקציית הצגת הודעות
+function showMessage(msg) {
+    successMessage.textContent = msg;
+    successMessage.classList.add('show');
+    setTimeout(() => {
+        successMessage.classList.remove('show');
+    }, 3000);
+}
+
+// פונקציית ייצוא ל-PDF
+async function exportToPDF() {
+    const button = pdfExportButton;
+    
+    if (button.classList.contains('exporting')) return;
+    
+    button.classList.add('exporting');
+    button.textContent = '⏳ מייצא...';
+    
+    try {
+        const wasEditing = isEditing;
+        if (wasEditing) {
+            editableElements.forEach(el => {
+                el.contentEditable = false;
+            });
+        }
+        
+        // הסתרת אלמנטים
+        const elementsToHide = ['.edit-toggle', '.pdf-export', '.html-export', '.success-message', '.back-to-top'];
+        elementsToHide.forEach(selector => {
+            const el = document.querySelector(selector);
+            if (el) el.style.display = 'none';
+        });
+        
+        // פתיחת חלון ההדפסה
+        setTimeout(() => {
+            window.print();
+            
+            // החזרת האלמנטים
+            setTimeout(() => {
+                elementsToHide.forEach(selector => {
+                    const el = document.querySelector(selector);
+                    if (el) el.style.display = '';
+                });
+                
+                if (wasEditing) {
+                    editableElements.forEach(el => {
+                        el.contentEditable = true;
+                    });
+                }
+                
+                button.classList.remove('exporting');
+                button.textContent = '📄 ייצוא ל-PDF';
+                
+                showMessage('✅ ההדפסה הושלמה! בחר "שמור כ-PDF" בדפדפן');
+            }, 1000);
+        }, 500);
+        
+    } catch (error) {
+        console.error('Export failed:', error);
+        button.classList.remove('exporting');
+        button.textContent = '📄 ייצוא ל-PDF';
+        showMessage('❌ שגיאה בייצוא. נסה שוב.');
+    }
+}
+
+// פונקציית שמירה כ-HTML
+function saveAsHTML() {
+    const allEditables = document.querySelectorAll('.editable');
+    let savedData = {};
+    
+    allEditables.forEach((el, index) => {
+        savedData['elem_' + index] = el.innerHTML;
+    });
+    
+    const message = `כדי לשמור את הדוח עם כל השינויים:
+
+1. לחץ Ctrl+A (בחר הכל)
+2. לחץ Ctrl+C (העתק)
+3. פתח Notepad או עורך טקסט
+4. לחץ Ctrl+V (הדבק)
+5. שמור כקובץ .html
+
+לחלופין:
+1. לחץ כפתור ימני על הדף
+2. בחר 'Save as' או 'שמור בשם'
+3. בחר 'Webpage, Complete'
+
+השינויים שביצעת נשמרו בדף!`;
+    
+    alert(message);
+    
+    try {
+        const currentHTML = document.documentElement.outerHTML;
+        const dataStr = 'data:text/html;charset=utf-8,' + encodeURIComponent(currentHTML);
+        
+        const downloadLink = document.createElement('a');
+        downloadLink.setAttribute('href', dataStr);
+        downloadLink.setAttribute('download', 'risk_report_' + new Date().getTime() + '.html');
+        downloadLink.style.display = 'none';
+        
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        
+        showMessage('✅ אם ההורדה לא החלה, השתמש בהוראות שבחלון');
+        
+    } catch (e) {
+        console.log('Download method failed, use manual save');
+    }
+}
+
+// הוספת Event Listeners
+editToggleButton.addEventListener('click', toggleEdit);
+pdfExportButton.addEventListener('click', exportToPDF);
+htmlExportButton.addEventListener('click', saveAsHTML);
+
+// טיפול בכפתור חזרה למעלה
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 200) {
+        backToTopButton.classList.add('visible');
+    } else {
+        backToTopButton.classList.remove('visible');
+    }
+});
+
+backToTopButton.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+// טיפול בתפריט הניווט
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= sectionTop - 100) {
+            current = section.getAttribute('id');
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.href.includes(current)) {
+            link.classList.add('active');
+        }
+    });
+});
+
+// הפעלת האירוע הראשוני
+window.dispatchEvent(new Event('scroll'));
+</script>
+
+</body></html>
